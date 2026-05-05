@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英文法4択クイズ Unit8（211〜232）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:         #f4f5fb;
+    --bg2:        #ffffff;
+    --bg3:        #eef0f9;
+    --border:     #cdd1e8;
+    --accent:     #3b5bdb;
+    --accent2:    #7048e8;
+    --text:       #1a1d2e;
+    --text2:      #464a6a;
+    --text3:      #8890b0;
+    --correct:    #0a7c45;
+    --correct-bg: #d6f5e8;
+    --wrong:      #b91c1c;
+    --wrong-bg:   #fde8e8;
+    --gold:       #d97706;
+    --radius:     10px;
+    --shadow:     0 2px 14px rgba(59,91,219,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh; line-height: 1.7;
+  }
+
+  /* ── PASSWORD ── */
+  #pw-screen {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 100vh; padding: 2rem; gap: 1.5rem;
+    background: linear-gradient(140deg, #eef2ff 0%, #f4f5fb 100%);
+  }
+  .pw-title {
+    font-family: 'Lora', serif;
+    font-size: clamp(1.3rem, 4vw, 1.9rem);
+    color: var(--accent); letter-spacing: 0.04em; text-align: center;
+  }
+  .pw-unit {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    color: var(--text3); text-align: center;
+  }
+  .pw-box {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2rem; width: 100%; max-width: 360px;
+    display: flex; flex-direction: column; gap: 1rem; box-shadow: var(--shadow);
+  }
+  .pw-box label {
+    font-size: 0.74rem; color: var(--text3);
+    font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .pw-box input {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.75rem 1rem; color: var(--text);
+    font-family: 'JetBrains Mono', monospace; font-size: 1rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .pw-box input:focus { border-color: var(--accent); }
+  .pw-error {
+    color: var(--wrong); font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace; min-height: 1.2em; text-align: center;
+  }
+  .btn-login {
+    background: linear-gradient(135deg, var(--accent), #5c7cfa);
+    color: #fff; border: none; border-radius: 8px; padding: 0.75rem 1.5rem;
+    font-size: 0.95rem; font-family: 'Noto Sans JP', sans-serif; font-weight: 500;
+    cursor: pointer; transition: opacity 0.2s, transform 0.1s; width: 100%;
+    box-shadow: 0 2px 8px rgba(59,91,219,0.28);
+  }
+  .btn-login:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-login:active { transform: translateY(0); }
+
+  /* ── MAIN APP ── */
+  #app { display: none; }
+
+  /* ── SET SCREEN ── */
+  #set-screen {
+    max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 4rem;
+  }
+
+  .set-header {
+    text-align: center; margin-bottom: 2rem;
+    padding-bottom: 1.5rem; border-bottom: 2px solid var(--border);
+  }
+  .set-header h1 {
+    font-family: 'Lora', serif; font-size: clamp(1.1rem, 3vw, 1.5rem);
+    color: var(--accent); margin-bottom: 0.3rem;
+  }
+  .set-header p { color: var(--text3); font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; }
+
+  /* Progress dots */
+  .dot-row {
+    display: flex; gap: 0.5rem; justify-content: center;
+    margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--border); border: 2px solid var(--border);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .dot.done    { background: var(--accent);  border-color: var(--accent); }
+  .dot.current { background: var(--accent2); border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(112,72,232,0.2); }
+
+  /* Progress bar */
+  .progress-wrap { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .progress-bar  { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 3px; transition: width 0.4s ease; }
+  .progress-label { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text3); white-space: nowrap; }
+
+  /* Question card */
+  .q-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+    margin-bottom: 1.25rem; box-shadow: var(--shadow);
+  }
+  .q-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .q-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+    color: var(--accent); font-weight: 600;
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 0.2rem 0.6rem; border-radius: 4px;
+  }
+  .q-score-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text3);
+  }
+
+  .q-en {
+    font-family: 'Lora', serif; font-size: clamp(1rem, 2.5vw, 1.12rem);
+    line-height: 1.9; color: var(--text); margin-bottom: 0.75rem;
+  }
+  .q-blank {
+    display: inline-block; min-width: 5rem;
+    border-bottom: 2px solid var(--accent2);
+    text-align: center; color: var(--accent2);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;
+    vertical-align: baseline; margin: 0 0.15rem; padding: 0 0.3rem;
+  }
+  .q-blank.filled-correct { color: var(--correct); border-color: var(--correct); font-weight: 600; }
+  .q-blank.filled-wrong   { color: var(--wrong);   border-color: var(--wrong);   font-weight: 600; }
+
+  .q-ja {
+    font-size: 0.85rem; color: var(--text2);
+    background: var(--bg3); border-radius: 6px; border: 1px solid var(--border);
+    padding: 0.55rem 0.85rem; margin-bottom: 1.1rem;
+    line-height: 1.7;
+  }
+
+  /* Choice buttons */
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+  @media (max-width: 480px) { .choices { grid-template-columns: 1fr; } }
+
+  .choice-btn {
+    background: var(--bg3); border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 0.65rem 0.9rem; color: var(--text); font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.88rem; text-align: left; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.5; width: 100%;
+  }
+  .choice-btn:hover:not(:disabled) { background: #dde4ff; border-color: var(--accent); transform: translateY(-1px); }
+  .choice-btn:active:not(:disabled) { transform: translateY(0); }
+  .choice-btn.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); font-weight: 500; }
+  .choice-btn.wrong   { background: var(--wrong-bg);   border-color: var(--wrong);   color: var(--wrong); }
+  .choice-btn:disabled { cursor: default; }
+  .c-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+    color: var(--text3); flex-shrink: 0; padding-top: 0.05rem; min-width: 1.4rem;
+  }
+  .choice-btn.correct .c-label, .choice-btn.wrong .c-label { color: inherit; opacity: 0.7; }
+
+  /* Explanation panel */
+  .exp-panel {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.2rem;
+    margin-bottom: 1.25rem; display: none; box-shadow: var(--shadow);
+  }
+  .exp-panel.show { display: block; }
+  .exp-tag {
+    display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    color: var(--accent2); background: #f0ebff; border: 1px solid #d4c6fa;
+    border-radius: 4px; padding: 0.1rem 0.5rem; margin-bottom: 0.6rem; letter-spacing: 0.06em;
+  }
+  .exp-text { font-size: 0.88rem; color: var(--text2); line-height: 1.85; }
+  .exp-text strong { color: var(--text); font-weight: 500; }
+
+  /* Result judgment line */
+  .result-line {
+    display: flex; align-items: center; gap: 0.5rem;
+    margin-bottom: 0.75rem; font-size: 0.9rem; font-weight: 500;
+  }
+  .result-line.ok  { color: var(--correct); }
+  .result-line.bad { color: var(--wrong); }
+
+  /* Nav */
+  .nav-row { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+  .btn-next {
+    background: linear-gradient(135deg, var(--accent), #5c7cfa);
+    color: #fff; border: none; border-radius: 8px;
+    padding: 0.7rem 2rem; font-size: 0.92rem; font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 500; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(59,91,219,0.25);
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-next:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-next:active { transform: translateY(0); }
+
+  /* ── SET RESULT ── */
+  #set-result-screen { display: none; max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+  .sr-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+    margin-bottom: 1.25rem; box-shadow: var(--shadow); text-align: center;
+  }
+  .sr-title { font-family: 'Lora', serif; font-size: 1.1rem; color: var(--text2); margin-bottom: 0.5rem; }
+  .sr-score { font-family: 'Lora', serif; font-size: clamp(2.5rem, 8vw, 4rem); color: var(--accent); line-height: 1.1; }
+  .sr-out   { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text3); margin-bottom: 0.75rem; }
+  .sr-msg   { font-size: 0.92rem; color: var(--text2); line-height: 1.8; }
+
+  .mistakes-title {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 0.85rem;
+  }
+  .mistake-item {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.85rem 1rem; margin-bottom: 0.5rem; text-align: left;
+  }
+  .mi-num    { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--accent2); margin-bottom: 0.3rem; }
+  .mi-answer { font-size: 0.88rem; color: var(--correct); font-weight: 500; margin-bottom: 0.25rem; }
+  .mi-exp    { font-size: 0.82rem; color: var(--text2); line-height: 1.7; }
+
+  .btn-row { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 0.75rem; }
+  .btn-sub {
+    background: var(--bg2); border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 0.65rem 1.5rem; color: var(--text2); font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.88rem; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-sub:hover { background: var(--bg3); border-color: var(--accent); }
+
+  /* ── FINAL RESULT ── */
+  #final-screen {
+    display: none; max-width: 760px; margin: 0 auto;
+    padding: 2rem 1rem 4rem; text-align: center;
+  }
+  .final-label { font-family: 'Lora', serif; font-size: 1.2rem; color: var(--text2); margin-bottom: 0.5rem; }
+  .final-score { font-family: 'Lora', serif; font-size: clamp(3rem, 10vw, 5rem); color: var(--accent); line-height: 1; margin-bottom: 0.25rem; }
+  .final-out   { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text3); margin-bottom: 1.5rem; }
+  .final-msg   {
+    font-size: 0.98rem; color: var(--text2); max-width: 420px; margin: 0 auto 2rem;
+    line-height: 1.9; background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow);
+  }
+
+  /* Animations */
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .fade-in { animation: fadeIn 0.3s ease forwards; }
+  @keyframes pop { from{opacity:0;transform:scale(0.96)} to{opacity:1;transform:scale(1)} }
+  .pop { animation: pop 0.18s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD -->
+<div id="pw-screen">
+  <div class="pw-title">英文法4択クイズ</div>
+  <div class="pw-unit">// Unit 8 &nbsp;|&nbsp; 問題 211〜232</div>
+  <div class="pw-box">
+    <label>Password</label>
+    <input type="password" id="pw-input" placeholder="パスワードを入力" autocomplete="off">
+    <div class="pw-error" id="pw-error"></div>
+    <button class="btn-login" onclick="checkPw()">ログイン</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SET SCREEN (questions) -->
+  <div id="set-screen">
+    <div class="set-header">
+      <h1>英文法4択クイズ — Unit 8</h1>
+      <p id="set-label">// Set 1 / 5 &nbsp;·&nbsp; 問題 211〜215</p>
+    </div>
+    <div class="dot-row" id="dot-row"></div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+      <div class="progress-label" id="prog-label"></div>
+    </div>
+    <div id="q-area"></div>
+  </div>
+
+  <!-- SET RESULT SCREEN -->
+  <div id="set-result-screen">
+    <div class="sr-card">
+      <div class="sr-title" id="sr-title">セット結果</div>
+      <div class="sr-score" id="sr-score"></div>
+      <div class="sr-out"   id="sr-out"></div>
+      <div class="sr-msg"   id="sr-msg"></div>
+    </div>
+    <div id="mistakes-wrap" style="display:none">
+      <div class="mistakes-title">間違えた問題の確認</div>
+      <div id="mistakes-list"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-sub" id="btn-retry-set" onclick="retrySet()">このセットをやり直す</button>
+      <button class="btn-next" id="btn-next-set" onclick="nextSet()">次のセットへ →</button>
+    </div>
+  </div>
+
+  <!-- FINAL SCREEN -->
+  <div id="final-screen">
+    <div class="final-label">総合結果</div>
+    <div class="final-score" id="final-score"></div>
+    <div class="final-out"   id="final-out">正解数</div>
+    <div class="final-msg"   id="final-msg"></div>
+    <button class="btn-login" style="max-width:240px;margin:0 auto" onclick="restartAll()">最初からやり直す</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// DATA  — Unit 8, Q211–232
+// ════════════════════════════════════════════════════
+const ALL_QUESTIONS = [
+  {
+    num: 211,
+    en:  "Seldom ( ) such a miraculous recovery in a patient.",
+    ja:  "私は，患者がそのような奇跡的な回復をしたのをめったに見たことがない。",
+    choices: ["I have seen","have I seen","have seen I","I\'ve never seen"],
+    answer: "have I seen",
+    tag: "否定表現（倒置）",
+    exp: "<strong>seldom</strong>（めったに〜ない）のような否定語が文頭に出ると，その後ろは疑問文の形に倒置する。したがって <strong>have I seen</strong> が正しい。"
+  },
+  {
+    num: 212,
+    en:  "He didn\'t have any trouble ( ) to the climate in Hokkaido because he had grown up in the north.",
+    ja:  "彼は北国で育ったので，北海道の気候に苦労することなく適応した。",
+    choices: ["adjusting","being adjusted","to adjust","having been adjusted"],
+    answer: "adjusting",
+    tag: "動詞の語法",
+    exp: "<strong>have trouble Ving</strong>「Vするのに苦労する」。adjust to ～「～に適応する」の動名詞形 <strong>adjusting</strong> が適切。"
+  },
+  {
+    num: 213,
+    en:  "You cannot carry ( ) by yourself; you should get a smaller one.",
+    ja:  "あなたはそんなに大きいスーツケースを1人では運べません。もっと小さいものを買うべきです。",
+    choices: ["so large a suitcase","so large suitcase","such large suitcase","a such large suitcase"],
+    answer: "so large a suitcase",
+    tag: "冠詞・語順",
+    exp: "so・as・too・how などの副詞の後ろでは〈<strong>形容詞＋冠詞＋名詞</strong>〉の語順になる。such を使う場合は <em>such a large suitcase</em> となる。"
+  },
+  {
+    num: 214,
+    en:  "The students were made ( ) the long poem for the contest.",
+    ja:  "学生たちは，コンテストのためにその長い詩を暗記させられた。",
+    choices: ["to memorize","memorizing","memorize","memorized"],
+    answer: "to memorize",
+    tag: "受動態・使役動詞",
+    exp: "能動態では <em>make O V原形</em> だが，<strong>受動態では be made to V</strong> の形になり to 不定詞を用いる。"
+  },
+  {
+    num: 215,
+    en:  "Weather ( ), we will go on a picnic on Saturday.",
+    ja:  "天気がよければ，私たちは土曜日にピクニックに行く予定です。",
+    choices: ["permit","to permit","permitted","permitting"],
+    answer: "permitting",
+    tag: "分詞構文",
+    exp: "<strong>Weather permitting</strong>「天候が許せば」という独立分詞構文の慣用表現。主節の主語 we とは別に weather が意味上の主語として残っている。"
+  },
+  {
+    num: 216,
+    en:  "Fewer people make phone calls today than twenty years ago and ( ) fewer people write letters.",
+    ja:  "20年前と比べて今では電話をかける人は少なくなり，手紙を書く人はさらに少なくなっている。",
+    choices: ["less","more","some","still"],
+    answer: "still",
+    tag: "比較",
+    exp: "<strong>still＋比較級</strong>「さらに，なおいっそう」。still fewer people で「さらに少ない人が」となる。"
+  },
+  {
+    num: 217,
+    en:  "You are ( ) to show your passport when you enter the airport.",
+    ja:  "空港に入るとき，パスポートを提示するよう求められる。",
+    choices: ["required","contracted","committed","accepted"],
+    answer: "required",
+    tag: "動詞の語法",
+    exp: "<strong>be required to V</strong>「Vすることを求められる」。require O to V「OにVすることを要求する」の受動態。"
+  },
+  {
+    num: 218,
+    en:  "It is not necessary to make this secret ( ) to him.",
+    ja:  "この秘密を彼に知らせる必要はない。",
+    choices: ["know","known","knowing","to know"],
+    answer: "known",
+    tag: "動詞と文型",
+    exp: "<strong>make O C（C＝過去分詞）</strong>「OをCの状態にする」。this secret は「知られる」側なので過去分詞 <strong>known</strong> を用いる。make O known で「Oを知らせる」。"
+  },
+  {
+    num: 219,
+    en:  "When we ate out with clients, my boss had the dinner ( ) to the company.",
+    ja:  "私たちが顧客と外食したとき，上司は夕食代を会社持ちにした。",
+    choices: ["charged","charge","to charge","charging"],
+    answer: "charged",
+    tag: "動詞と文型",
+    exp: "<strong>have O Vpp</strong>「OをVしてもらう，OをVされる状態にする」。dinner が会社に「請求される」受動の関係なので <strong>charged</strong> が正しい。"
+  },
+  {
+    num: 220,
+    en:  "The police were officially ( ) of inaction during the riots.",
+    ja:  "警察は，その暴動の間に何もしなかったことで正式に訴えられた。",
+    choices: ["accused","alleged","blamed","charged"],
+    answer: "accused",
+    tag: "動詞の語法",
+    exp: "<strong>accuse A of B</strong>「AをBで非難する／訴える」。受動態で <em>were accused of ～</em>。blame なら <em>blame A for B</em>，charge なら <em>charge A with B</em> となる。"
+  },
+  {
+    num: 221,
+    en:  "My sister is indifferent ( ) environmental problems.",
+    ja:  "私の姉は環境問題に無関心だ。",
+    choices: ["out","to","from","than"],
+    answer: "to",
+    tag: "形容詞の語法",
+    exp: "<strong>be indifferent to ～</strong>「～に無関心である」。be different from ～「～と異なっている」と混同しないよう注意。"
+  },
+  {
+    num: 222,
+    en:  "Please look over your English essay for any errors before ( ).",
+    ja:  "英語のエッセイを提出する前に，間違いがないか見直してください。",
+    choices: ["being turned in","having turned in","turned it in","turning it in"],
+    answer: "turning it in",
+    tag: "熟語",
+    exp: "<strong>before Ving</strong>「Vする前に」。turn in「提出する」の動名詞形。目的語が代名詞 it の場合は <strong>turning it in</strong> のように間に入れる。"
+  },
+  {
+    num: 223,
+    en:  "Generally ( ), June marks the height of the rainy season in Japan.",
+    ja:  "一般的に言って，日本では6月が梅雨の最盛期である。",
+    choices: ["speak","speaks","speaking","spoke"],
+    answer: "speaking",
+    tag: "慣用表現",
+    exp: "<strong>generally speaking</strong>「一般的に言うと」。分詞構文由来の慣用表現。height はここでは「真っ最中，最盛期」の意味。"
+  },
+  {
+    num: 224,
+    en:  "In 1998 a national law ( ) that banned smoking in all public indoor spaces.",
+    ja:  "1998年に，すべての公共屋内空間での喫煙を禁じる国内法が施行された。",
+    choices: ["put into effect","had effective","came into effect","started effective"],
+    answer: "came into effect",
+    tag: "熟語",
+    exp: "<strong>come into effect</strong>「発効する，施行される」。put ～ into effect は「～を施行する」なので受動態なら <em>was put into effect</em> が必要。"
+  },
+  {
+    num: 225,
+    en:  "It is important to be consistent. You should ( ) to your convictions, no matter what other people may say.",
+    ja:  "一貫していることは大切だ。他人が何と言おうと，自分の信念を貫くべきだ。",
+    choices: ["attach","belong","get","stick"],
+    answer: "stick",
+    tag: "熟語",
+    exp: "<strong>stick to ～</strong>「～に固執する，～を守り抜く」。convictions「信念」を貫くという文脈に合う。"
+  },
+  {
+    num: 226,
+    en:  "The idea for a new video game slowly began to ( ) in the designer\'s mind.",
+    ja:  "新しいビデオゲームのアイデアが，そのデザイナーの頭の中でゆっくりと形を成し始めた。",
+    choices: ["take shape","turn out","come about","draw breath"],
+    answer: "take shape",
+    tag: "熟語",
+    exp: "<strong>take shape</strong>「形を成す，具体化する」。turn out「判明する」，come about「起こる」，draw breath「息をつく」では文脈に合わない。"
+  },
+  {
+    num: 227,
+    en:  "The father did not want to turn on the light for ( ) of waking the baby.",
+    ja:  "父親は赤ん坊を起こすことを恐れて，電気をつけたくなかった。",
+    choices: ["the benefit","fear","the sense","want"],
+    answer: "fear",
+    tag: "熟語",
+    exp: "<strong>for fear of ～</strong>「～を恐れて」。後ろには名詞または動名詞が来る。for want of ～「～不足のために」とは意味が異なる。"
+  },
+  {
+    num: 228,
+    en:  "You can substitute turkey ( ) pork in this recipe.",
+    ja:  "このレシピでは，豚肉の代わりに七面鳥の肉を使うことができる。",
+    choices: ["for","to","from","in"],
+    answer: "for",
+    tag: "動詞の語法",
+    exp: "<strong>substitute A for B</strong>「AをBの代わりに用いる」。turkey を pork の代用にするという意味。"
+  },
+  {
+    num: 229,
+    en:  "He had to leave his family ( ) when he went abroad to work.",
+    ja:  "彼は海外へ働きに行くとき，家族を後に残していかなければならなかった。",
+    choices: ["back","behind","off","over"],
+    answer: "behind",
+    tag: "熟語",
+    exp: "<strong>leave ～ behind</strong>「～を後に残す」。物理的にも心理的にも「置いていく」という意味で使う。"
+  },
+  {
+    num: 230,
+    en:  "On ( ) thought, I don\'t think I\'ll wear this jacket.",
+    ja:  "考え直してみると，このジャケットは着ないことにしようと思う。",
+    choices: ["after","first","mere","second"],
+    answer: "second",
+    tag: "慣用表現",
+    exp: "<strong>on second thought(s)</strong>「考え直してみると」という定型表現。"
+  },
+  {
+    num: 231,
+    en:  "A: I ( ) if you would mind helping me with my bag?\nB: Sure, let me give you a hand.",
+    ja:  "A：バッグを運ぶのを手伝っていただけないでしょうか。\nB：もちろん，お手伝いしますよ。",
+    choices: ["ask","hope","want","wonder"],
+    answer: "wonder",
+    tag: "会話表現",
+    exp: "<strong>I wonder if you would mind Ving?</strong> 丁寧な依頼表現。mind Ving「Vすることを気にする」と組み合わせて使う。"
+  },
+  {
+    num: 232,
+    en:  "A: What brought you to Japan despite the fact that there have been a lot of earthquakes again recently in Japan?\nB: I am a geologist and my wife is crazy about Japan.\nA: That ( ) it.",
+    ja:  "A：最近また日本で地震が多いにもかかわらず，なぜ日本に来られたのですか。\nB：私は地質学者で，妻が日本に夢中なんです。\nA：なるほど，それでわかりました。",
+    choices: ["admires","appreciates","embeds","explains"],
+    answer: "explains",
+    tag: "会話表現",
+    exp: "<strong>That explains it.</strong>「なるほど，それでわかった」。相手の説明を聞いて納得したときに使う会話表現。"
+  }
+];
+
+// Sets: 5 questions each (last set has 2)
+const SETS = [
+  [0,1,2,3,4],
+  [5,6,7,8,9],
+  [10,11,12,13,14],
+  [15,16,17,18,19],
+  [20,21]
+];
+
+
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+let questions      = [];
+let shuffledSetOrder = [];
+let setOrder       = [];
+let currentSetIdx  = 0;
+let currentQIdx    = 0;    // within set
+let setCorrect     = 0;
+let totalCorrect   = 0;
+let totalAnswered  = 0;
+let setMistakes    = [];   // { q, chosen }
+
+// ════════════════════════════════════════════════════
+// PASSWORD
+// ════════════════════════════════════════════════════
+document.getElementById('pw-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkPw();
+});
+function checkPw() {
+  if (document.getElementById('pw-input').value === 'sugihara') {
+    document.getElementById('pw-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    initApp();
+  } else {
+    document.getElementById('pw-error').textContent = 'パスワードが正しくありません';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+
+// ════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function makeChoices4(q) {
+  // shuffle the 4 original choices (they are already 4)
+  return shuffle(q.choices);
+}
+
+const ALPHA = ['A','B','C','D'];
+
+function setLabel(idx) {
+  const starts = [91,96,101,106,111];
+  const ends   = [95,100,105,110,112];
+  return `// Set ${idx+1} / ${SETS.length} &nbsp;·&nbsp; 問題 ${starts[idx]}〜${ends[idx]}`;
+}
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+function initApp() {
+  questions     = [...ALL_QUESTIONS];
+  currentSetIdx = 0;
+  totalCorrect  = 0;
+  totalAnswered = 0;
+  // Shuffle the order of sets themselves
+  shuffledSetOrder = shuffle([...Array(SETS.length).keys()]);
+  startSet(0);
+}
+
+function restartAll() {
+  document.getElementById('final-screen').style.display = 'none';
+  document.getElementById('set-screen').style.display = 'block';
+  initApp();
+}
+
+// ════════════════════════════════════════════════════
+// SET LOGIC
+// ════════════════════════════════════════════════════
+function startSet(setIdx) {
+  currentSetIdx = setIdx;
+  currentQIdx   = 0;
+  setCorrect    = 0;
+  setMistakes   = [];
+
+  // Shuffle question order within set (using shuffled set mapping)
+  setOrder = shuffle(SETS[shuffledSetOrder[setIdx]]);
+
+  document.getElementById('set-result-screen').style.display = 'none';
+  document.getElementById('set-screen').style.display = 'block';
+  document.getElementById('set-label').innerHTML = `// Set ${setIdx+1} / ${SETS.length}`;
+
+  renderDots();
+  renderQuestion();
+}
+
+function retrySet() {
+  // Reset totals for this set's questions
+  totalAnswered -= SETS[currentSetIdx].length;
+  totalCorrect  -= setCorrect;
+  startSet(currentSetIdx);
+}
+
+function nextSet() {
+  if (currentSetIdx + 1 < SETS.length) {
+    startSet(currentSetIdx + 1);
+  } else {
+    showFinal();
+  }
+}
+
+// ════════════════════════════════════════════════════
+// DOTS
+// ════════════════════════════════════════════════════
+function renderDots() {
+  const row = document.getElementById('dot-row');
+  row.innerHTML = SETS.map((_, i) => {
+    let cls = 'dot';
+    if (i < currentSetIdx) cls += ' done';
+    if (i === currentSetIdx) cls += ' current';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════
+// QUESTION RENDER
+// ════════════════════════════════════════════════════
+function renderQuestion() {
+  const setSize = SETS[currentSetIdx].length;
+  const qGlobal = setOrder[currentQIdx];
+  const q = questions[qGlobal];
+
+  // Progress
+  const prog = document.getElementById('prog-fill');
+  const lbl  = document.getElementById('prog-label');
+  prog.style.width = `${(currentQIdx / setSize) * 100}%`;
+  lbl.textContent  = `${currentQIdx} / ${setSize}`;
+
+  const shuffledChoices = makeChoices4(q);
+  const enFormatted = q.en.replace(/\n/g, '<br>').replace(
+    /\( \)/g,
+    `<span class="q-blank" id="q-blank">（　　　　）</span>`
+  );
+  const jaFormatted = q.ja.replace(/\n/g, '<br>');
+
+  const area = document.getElementById('q-area');
+  area.className = 'fade-in';
+  area.innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <div class="q-num">No. ${q.num}</div>
+        <div class="q-score-badge">このセット ${setCorrect} 正解</div>
+      </div>
+      <div class="q-en" id="q-en">${enFormatted}</div>
+      <div class="q-ja">${jaFormatted}</div>
+      <div class="choices" id="choices">
+        ${shuffledChoices.map((c, i) => `
+          <button class="choice-btn" onclick="answer('${escHtml(c)}', '${escHtml(q.answer)}', ${i}, this)" data-val="${escHtml(c)}">
+            <span class="c-label">${ALPHA[i]}.</span>
+            <span>${c}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    <div class="exp-panel" id="exp-panel">
+      <div class="result-line" id="result-line"></div>
+      <div class="exp-tag">${q.tag}</div><br>
+      <div class="exp-text">${q.exp}</div>
+    </div>
+    <div class="nav-row" id="nav-row" style="display:none">
+      <button class="btn-next" onclick="nextQ()">
+        ${currentQIdx + 1 < setSize ? '次の問題へ →' : 'セット結果を見る'}
+      </button>
+    </div>
+  `;
+
+  // store for answer()
+  area._q = q;
+  area._shuffledChoices = shuffledChoices;
+}
+
+function escHtml(str) {
+  return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+// ════════════════════════════════════════════════════
+// ANSWER
+// ════════════════════════════════════════════════════
+function answer(chosen, correct, clickedIdx, clickedBtn) {
+  // Disable all choices
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+  const isCorrect = chosen === correct;
+  const q = document.getElementById('q-area')._q;
+
+  // Highlight buttons
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    const v = b.getAttribute('data-val');
+    if (v === correct) b.classList.add('correct');
+    if (v === chosen && !isCorrect) b.classList.add('wrong');
+  });
+
+  // Fill blank
+  const blank = document.getElementById('q-blank');
+  if (blank) {
+    blank.textContent = ` ${correct} `;
+    blank.classList.add(isCorrect ? 'filled-correct' : 'filled-wrong');
+  }
+
+  // Explanation
+  const exp   = document.getElementById('exp-panel');
+  const rline = document.getElementById('result-line');
+  exp.classList.add('show', 'pop');
+  if (isCorrect) {
+    rline.className = 'result-line ok';
+    rline.innerHTML = '✓ 正解！';
+    setCorrect++;
+    totalCorrect++;
+  } else {
+    rline.className = 'result-line bad';
+    rline.innerHTML = `✗ 不正解 &nbsp;—&nbsp; 正解は <strong>${correct}</strong>`;
+    setMistakes.push({ q, chosen });
+  }
+  totalAnswered++;
+
+  document.getElementById('nav-row').style.display = 'flex';
+
+  // Update score badge
+  document.querySelector('.q-score-badge').textContent =
+    `このセット ${setCorrect} 正解`;
+
+  // Update progress
+  const setSize = SETS[currentSetIdx].length;
+  document.getElementById('prog-fill').style.width = `${((currentQIdx+1)/setSize)*100}%`;
+  document.getElementById('prog-label').textContent = `${currentQIdx+1} / ${setSize}`;
+}
+
+// ════════════════════════════════════════════════════
+// NEXT
+// ════════════════════════════════════════════════════
+function nextQ() {
+  currentQIdx++;
+  if (currentQIdx < SETS[currentSetIdx].length) {
+    renderQuestion();
+    window.scrollTo({top:0, behavior:'smooth'});
+  } else {
+    showSetResult();
+  }
+}
+
+// ════════════════════════════════════════════════════
+// SET RESULT
+// ════════════════════════════════════════════════════
+function showSetResult() {
+  document.getElementById('set-screen').style.display = 'none';
+  const sr = document.getElementById('set-result-screen');
+  sr.style.display = 'block';
+  sr.className = 'fade-in';
+
+  const setSize = SETS[currentSetIdx].length;
+  const pct = setCorrect / setSize;
+
+  document.getElementById('sr-title').textContent = `Set ${currentSetIdx+1} 結果`;
+  document.getElementById('sr-score').textContent = `${setCorrect}`;
+  document.getElementById('sr-out').textContent   = `/ ${setSize} 問`;
+  document.getElementById('sr-msg').textContent   =
+    pct === 1    ? '🎉 満点！完璧です。次のセットも頑張りましょう！' :
+    pct >= 0.8   ? '👏 すばらしい出来です！惜しかった問題を確認しておきましょう。' :
+    pct >= 0.5   ? '💪 まずまずです。間違えた問題の解説をしっかり読みましょう。' :
+                   '📖 復習が必要です。解説を確認してから次に進みましょう。';
+
+  // Mistakes
+  const mw = document.getElementById('mistakes-wrap');
+  const ml = document.getElementById('mistakes-list');
+  if (setMistakes.length > 0) {
+    mw.style.display = 'block';
+    ml.innerHTML = setMistakes.map(({q, chosen}) => `
+      <div class="mistake-item">
+        <div class="mi-num">No. ${q.num}</div>
+        <div style="font-size:0.85rem;color:var(--text2);margin-bottom:0.4rem">${q.en.replace(/\n/g,'<br>')}</div>
+        <div class="mi-answer">✓ 正解：${q.answer}</div>
+        <div style="font-size:0.8rem;color:var(--wrong);margin-bottom:0.35rem">✗ あなたの解答：${chosen}</div>
+        <div class="mi-exp">${q.exp}</div>
+      </div>
+    `).join('');
+  } else {
+    mw.style.display = 'none';
+  }
+
+  // Next button label
+  const btnNext = document.getElementById('btn-next-set');
+  btnNext.textContent = currentSetIdx + 1 < SETS.length ? '次のセットへ →' : '総合結果を見る';
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ════════════════════════════════════════════════════
+// FINAL RESULT
+// ════════════════════════════════════════════════════
+function showFinal() {
+  document.getElementById('set-result-screen').style.display = 'none';
+  const fs = document.getElementById('final-screen');
+  fs.style.display = 'block';
+  fs.className = 'fade-in';
+
+  const total = ALL_QUESTIONS.length;
+  document.getElementById('final-score').textContent = `${totalCorrect} / ${total}`;
+  const pct = totalCorrect / total;
+  document.getElementById('final-msg').textContent =
+    pct === 1    ? '🎉 全問正解！Unit 8 完全制覇です。本番も自信を持って臨みましょう！' :
+    pct >= 0.8   ? '👏 素晴らしい成績です！苦手な問題を中心に最終確認をしましょう。' :
+    pct >= 0.5   ? '💪 まずまずです。間違えた問題の解説を見直し，もう一度挑戦してみましょう。' :
+                   '📖 復習が必要です。焦らず一問一問確認していきましょう。';
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
